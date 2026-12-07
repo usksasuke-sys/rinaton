@@ -462,10 +462,19 @@
       : `<button type="button" data-act="close">閉じる</button>`;
     const headAction = state.explainNext ? "" : action;
     const footAction = state.explainNext ? action : "";
+    const title = state.explainNext ? `<h2 id="explain-title" class="verdict is-right">正解！！</h2>` : `<h2 id="explain-title">解説</h2>`;
     return `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="explain-title"><div class="sheet paper explain-sheet">
-      <header class="sheet-head"><h2 id="explain-title">解説</h2>${headAction}</header>
+      <header class="sheet-head">${title}${headAction}</header>
       <div class="explain-scroll"><img src="解説/${esc(puzzle.id)}.jpg" alt="${esc(puzzle.title)}の解説"></div>
       ${footAction}
+    </div></section>`;
+  }
+
+  function missHtml() {
+    return `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="miss-title"><div class="sheet paper miss-sheet">
+      <h2 id="miss-title" class="verdict is-wrong">間違い！！</h2>
+      <p>条件と、もう一度合わせてみよう。</p>
+      <div class="explain-next"><button type="button" class="primary" data-act="close">もう一度</button></div>
     </div></section>`;
   }
 
@@ -479,7 +488,7 @@
     else if (state.screen === "place") body = placeHtml();
     else if (state.screen === "puzzle") body = puzzleHtml();
     else if (state.screen === "finale") body = finaleHtml();
-    const modal = state.modal === "memo" ? memoHtml() : (state.modal === "book" ? bookHtml() : (state.modal === "reset" ? resetHtml() : (state.modal === "explain" ? explainHtml() : "")));
+    const modal = state.modal === "memo" ? memoHtml() : (state.modal === "book" ? bookHtml() : (state.modal === "reset" ? resetHtml() : (state.modal === "miss" ? missHtml() : (state.modal === "explain" ? explainHtml() : ""))));
     const shell = state.screen === "title" ? body : `${topBar()}${body}`;
     app.innerHTML = `<div id="shell"${modal ? " inert" : ""}>${shell}</div>${modal}`;
     const answer = document.getElementById("answer");
@@ -594,8 +603,9 @@
       return;
     }
     if (!answerMatches(puzzle, raw)) {
-      state.notice = "条件と、もう一度合わせてみよう。";
+      state.notice = "";
       state.draft = puzzle.kind === "choice" ? "" : String(raw);
+      state.modal = "miss";
       render();
       return;
     }
