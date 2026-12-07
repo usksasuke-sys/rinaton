@@ -462,11 +462,20 @@
       : `<button type="button" data-act="close">閉じる</button>`;
     const headAction = state.explainNext ? "" : action;
     const footAction = state.explainNext ? action : "";
-    const title = state.explainNext ? `<h2 id="explain-title" class="verdict is-right">正解！！</h2>` : `<h2 id="explain-title">解説</h2>`;
     return `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="explain-title"><div class="sheet paper explain-sheet">
-      <header class="sheet-head">${title}${headAction}</header>
+      <header class="sheet-head"><h2 id="explain-title">解説</h2>${headAction}</header>
       <div class="explain-scroll"><img src="解説/${esc(puzzle.id)}.jpg" alt="${esc(puzzle.title)}の解説"></div>
       ${footAction}
+    </div></section>`;
+  }
+
+  function hitHtml() {
+    const puzzle = byId[state.puzzleId];
+    const title = puzzle ? puzzle.title : "ナゾ";
+    return `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="hit-title"><div class="sheet paper miss-sheet">
+      <h2 id="hit-title" class="verdict is-right">正解！！</h2>
+      <p>${esc(title)}は、解けた。</p>
+      <div class="explain-next"><button type="button" class="primary" data-act="show-explain">解説へ</button></div>
     </div></section>`;
   }
 
@@ -488,7 +497,7 @@
     else if (state.screen === "place") body = placeHtml();
     else if (state.screen === "puzzle") body = puzzleHtml();
     else if (state.screen === "finale") body = finaleHtml();
-    const modal = state.modal === "memo" ? memoHtml() : (state.modal === "book" ? bookHtml() : (state.modal === "reset" ? resetHtml() : (state.modal === "miss" ? missHtml() : (state.modal === "explain" ? explainHtml() : ""))));
+    const modal = state.modal === "memo" ? memoHtml() : (state.modal === "book" ? bookHtml() : (state.modal === "reset" ? resetHtml() : (state.modal === "hit" ? hitHtml() : (state.modal === "miss" ? missHtml() : (state.modal === "explain" ? explainHtml() : "")))));
     const shell = state.screen === "title" ? body : `${topBar()}${body}`;
     app.innerHTML = `<div id="shell"${modal ? " inert" : ""}>${shell}</div>${modal}`;
     const answer = document.getElementById("answer");
@@ -617,7 +626,7 @@
     chime();
     state.screen = "place";
     state.notice = `${puzzle.title}は、解けた。霧のコインが1枚増えた。`;
-    state.modal = "explain";
+    state.modal = "hit";
     state.explainNext = true;
     render();
   }
@@ -668,6 +677,10 @@
     else if (act === "close") {
       state.modal = null;
       state.explainNext = false;
+    }
+    else if (act === "show-explain") {
+      if (!state.explainNext) return;
+      state.modal = "explain";
     }
     else if (act === "explain-next") {
       state.modal = null;
