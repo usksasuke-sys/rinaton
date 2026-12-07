@@ -8,4 +8,4 @@
 
 `脚本.md` は作者用です。遊ぶ人には渡さないでください。
 
-遊べるページは https://usksasuke-sys.github.io/rinaton/ です。
+公開ページは、まだありません。
