@@ -491,8 +491,6 @@ h2 {
   z-index: 5;
 }
 
-.explain-sheet { width: min(100%, 40rem); }
-
 .explain-sheet img {
   width: 100%;
   height: auto;
@@ -512,6 +510,30 @@ h2 {
   justify-content: space-between;
   gap: 8px;
   align-items: center;
+}
+
+.explain-sheet {
+  width: min(100%, 40rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: min(86dvh, 720px);
+}
+
+.explain-scroll {
+  min-height: 0;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.explain-next {
+  flex: 0 0 auto;
+  padding-top: 12px;
+}
+
+.explain-next button {
+  width: 100%;
+  min-height: 52px;
 }
 
 .letter p { margin: 0 0 8px; }

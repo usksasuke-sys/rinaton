@@ -23,7 +23,8 @@
     pick: null,
     draft: "",
     notice: "",
-    modal: null
+    modal: null,
+    explainNext: false
   };
 
   function freshProgress() {
@@ -456,9 +457,15 @@
   function explainHtml() {
     const puzzle = byId[state.puzzleId];
     if (!puzzle || !state.progress[puzzle.id].solved) return "";
+    const action = state.explainNext
+      ? `<div class="explain-next"><button type="button" class="primary" data-act="explain-next">次へ</button></div>`
+      : `<button type="button" data-act="close">閉じる</button>`;
+    const headAction = state.explainNext ? "" : action;
+    const footAction = state.explainNext ? action : "";
     return `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="explain-title"><div class="sheet paper explain-sheet">
-      <header class="sheet-head"><h2 id="explain-title">解説</h2><button type="button" data-act="close">閉じる</button></header>
-      <img src="解説/${esc(puzzle.id)}.jpg" alt="${esc(puzzle.title)}の解説">
+      <header class="sheet-head"><h2 id="explain-title">解説</h2>${headAction}</header>
+      <div class="explain-scroll"><img src="解説/${esc(puzzle.id)}.jpg" alt="${esc(puzzle.title)}の解説"></div>
+      ${footAction}
     </div></section>`;
   }
 
@@ -502,6 +509,7 @@
     state.draft = "";
     state.notice = "";
     state.modal = null;
+    state.explainNext = false;
     startTalk(DATA.chapters[0].intro, "map");
   }
 
@@ -599,6 +607,8 @@
     chime();
     state.screen = "place";
     state.notice = `${puzzle.title}は、解けた。霧のコインが1枚増えた。`;
+    state.modal = "explain";
+    state.explainNext = true;
     render();
   }
 
@@ -645,7 +655,14 @@
     else if (act === "book") state.modal = "book";
     else if (act === "reset") state.modal = "reset";
     else if (act === "reset-yes") beginNew();
-    else if (act === "close") state.modal = null;
+    else if (act === "close") {
+      state.modal = null;
+      state.explainNext = false;
+    }
+    else if (act === "explain-next") {
+      state.modal = null;
+      state.explainNext = false;
+    }
     else if (act === "title") {
       state.screen = "title";
       state.modal = null;
@@ -660,8 +677,10 @@
     }
     else if (act === "explain") {
       const puzzle = byId[state.puzzleId];
-      if (puzzle && state.progress[puzzle.id].solved) state.modal = "explain";
-      else return;
+      if (puzzle && state.progress[puzzle.id].solved) {
+        state.explainNext = false;
+        state.modal = "explain";
+      } else return;
     }
     else if (act === "hint") {
       useHint();
@@ -687,6 +706,7 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && state.modal) {
       state.modal = null;
+      state.explainNext = false;
       render();
       return;
     }
