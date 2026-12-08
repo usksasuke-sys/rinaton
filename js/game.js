@@ -215,8 +215,6 @@
   }
 
   const puzzleArtNames = {
-    "001": "letter",
-    "002": "pegs",
     "011": "clock",
     "025": "dog",
     "039": "rabbits",
@@ -244,10 +242,19 @@
   ];
 
   function puzzleArt(puzzle) {
+    if (puzzle.method) return "";
     if (puzzleArtNames[puzzle.id]) return puzzleArtNames[puzzle.id];
     if (puzzle.title.includes("うさぎ")) return "rabbits";
     const found = puzzleArtPrefixes.find(([prefix]) => puzzle.title.startsWith(prefix));
     return found ? found[1] : "";
+  }
+
+  function puzzlePicture(puzzle) {
+    if (puzzle.method) {
+      return `<img class="puzzle-picture" src="img/places/${esc(puzzle.location)}.jpg?v=2" alt="${esc(puzzle.title)}">`;
+    }
+    const art = puzzleArt(puzzle);
+    return art ? `<img class="puzzle-picture" src="img/explain-art/${art}.jpg?v=4" alt="${esc(puzzle.title)}">` : "";
   }
 
   function puzzleVisual(puzzle) {
@@ -378,8 +385,7 @@
       ? `<div class="choices" role="group">${choices}</div>`
       : `<label class="field"><span>${puzzle.kind === "word" ? "一語" : "数字"}</span><input id="answer" ${puzzle.kind === "number" ? `inputmode="numeric"` : ""} autocomplete="off" value="${esc(state.draft)}"></label>`;
     const notice = state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : `<p class="notice" role="status"></p>`;
-    const art = puzzleArt(puzzle);
-    const picture = art ? `<img class="puzzle-picture" src="img/explain-art/${art}.jpg?v=4" alt="${esc(puzzle.title)}">` : "";
+    const picture = puzzlePicture(puzzle);
     return `<main class="puzzle"><article class="paper puzzle-card">
       ${picture}
       <div class="puzzle-body">
